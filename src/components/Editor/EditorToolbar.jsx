@@ -1,162 +1,109 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
+import "../../styles/Editor.css";
 
 const EditorToolbar = ({
-  onBold,
-  onItalic,
-  onUnderline,
+  // Basics
+  onBold, onItalic, onUnderline, onClear,
+  onMathClick, mathSize, onMathSizeChange,
   onTableClick,
-  onMathClick,
-  onClearFormatting,
-
-  mathSize,
-  onMathSizeChange,
-
-  tableActive,
-  onAddRowAbove,
-  onAddRowBelow,
-  onAddColLeft,
-  onAddColRight,
-  onDeleteRow,
-  onDeleteCol,
-  onDeleteTable,
+  
+  // Table Props
+  isTableActive,
+  isWholeTableSelected,
+  
+  // Table Actions
+  onAddRowAbove, onAddRowBelow,
+  onAddColLeft, onAddColRight,
+  onDeleteRow, onDeleteCol, onDeleteTable,
+  onMergeRight, onMergeDown, onSplitCell,
+  onSortAsc, onSumFormula,
+  onAlignLeft, onAlignCenter, onAlignRight,
+  onBgColorChange
 }) => {
+  
+  const [activeTab, setActiveTab] = useState("home");
+
+  useEffect(() => {
+    if (isTableActive) setActiveTab("layout");
+    else setActiveTab("home");
+  }, [isTableActive]);
+
   return (
     <div className="editor-toolbar">
-      <button onClick={onBold}>B</button>
-      <button onClick={onItalic}>I</button>
-      <button onClick={onUnderline}>U</button>
-
-      <button onClick={onClearFormatting}>Clear</button>
-
-      <select
-        value={mathSize}
-        onChange={(e) => onMathSizeChange(e.target.value)}
-      >
-        <option value="small">Small</option>
-        <option value="normal">Normal</option>
-        <option value="large">Large</option>
-        <option value="huge">Huge</option>
-      </select>
-
-      <button onClick={onMathClick}>Math</button>
-      <button onClick={onTableClick}>Insert Table</button>
-
-      {tableActive && (
-        <div className="table-dropdown">
-          <button>Table ▾</button>
-          <div className="table-dropdown-menu">
-            <button onClick={onAddRowAbove}>Add Row Above</button>
-            <button onClick={onAddRowBelow}>Add Row Below</button>
-            <button onClick={onAddColLeft}>Add Column Left</button>
-            <button onClick={onAddColRight}>Add Column Right</button>
-            <button onClick={onDeleteRow}>Delete Row</button>
-            <button onClick={onDeleteCol}>Delete Column</button>
-            <button onClick={onDeleteTable} className="danger">
-              Delete Table
-            </button>
-          </div>
+      
+      {/* TABS */}
+      {isTableActive && (
+        <div style={{ width: "100%", display: "flex", gap: "10px", marginBottom: "8px", borderBottom: "1px solid #ddd", paddingBottom: "5px" }}>
+           <button className={`toolbar-btn ${activeTab==='home'?'active':''}`} onClick={()=>setActiveTab('home')} style={{width:'auto', padding:'0 10px'}}>Home</button>
+           <button className={`toolbar-btn ${activeTab==='layout'?'active':''}`} onClick={()=>setActiveTab('layout')} style={{width:'auto', padding:'0 10px'}}>Layout</button>
+           <button className={`toolbar-btn ${activeTab==='design'?'active':''}`} onClick={()=>setActiveTab('design')} style={{width:'auto', padding:'0 10px'}}>Design</button>
+           {isWholeTableSelected && <span style={{marginLeft:'auto', fontSize:'12px', color:'#2563eb', fontWeight:'bold'}}>Table Selected</span>}
         </div>
+      )}
+
+      {/* HOME */}
+      {activeTab === "home" && (
+        <>
+          <div className="toolbar-group">
+            <button className="toolbar-btn" onClick={onBold}><i className="fa-solid fa-bold"></i></button>
+            <button className="toolbar-btn" onClick={onItalic}><i className="fa-solid fa-italic"></i></button>
+            <button className="toolbar-btn" onClick={onUnderline}><i className="fa-solid fa-underline"></i></button>
+            <button className="toolbar-btn" onClick={onClear}><i className="fa-solid fa-eraser"></i></button>
+          </div>
+          <div className="toolbar-group">
+            <select className="toolbar-select" value={mathSize} onChange={(e) => onMathSizeChange(e.target.value)}>
+              <option value="normal">Normal</option>
+              <option value="large">Large</option>
+            </select>
+            <button className="toolbar-btn" onClick={onMathClick}><i className="fa-solid fa-square-root-variable"></i></button>
+          </div>
+          <div className="toolbar-group">
+            <button className="toolbar-btn" onClick={onTableClick}><i className="fa-solid fa-table"></i></button>
+          </div>
+        </>
+      )}
+
+      {/* LAYOUT */}
+      {activeTab === "layout" && isTableActive && (
+        <>
+          <div className="toolbar-group">
+            <button className="toolbar-btn" onClick={onAddRowAbove} title="Row Above"><i className="fa-solid fa-arrow-up"></i></button>
+            <button className="toolbar-btn" onClick={onAddRowBelow} title="Row Below"><i className="fa-solid fa-arrow-down"></i></button>
+            <button className="toolbar-btn" onClick={onAddColLeft} title="Col Left"><i className="fa-solid fa-arrow-left"></i></button>
+            <button className="toolbar-btn" onClick={onAddColRight} title="Col Right"><i className="fa-solid fa-arrow-right"></i></button>
+          </div>
+          <div className="toolbar-group">
+            <button className="toolbar-btn" onClick={onMergeRight} title="Merge Right"><i className="fa-solid fa-table-cells-large"></i></button>
+            <button className="toolbar-btn" onClick={onMergeDown} title="Merge Down"><i className="fa-solid fa-table-cells"></i></button>
+            <button className="toolbar-btn" onClick={onSplitCell} title="Split"><i className="fa-solid fa-table-columns"></i></button>
+          </div>
+          <div className="toolbar-group">
+             <button className="toolbar-btn" onClick={onSortAsc} title="Sort"><i className="fa-solid fa-arrow-down-a-z"></i></button>
+             <button className="toolbar-btn" onClick={onSumFormula} title="AutoSum"><i className="fa-solid fa-sigma"></i></button>
+          </div>
+          <div className="toolbar-group">
+            <button className="toolbar-btn danger" onClick={onDeleteRow} title="Delete Row">R</button>
+            <button className="toolbar-btn danger" onClick={onDeleteCol} title="Delete Col">C</button>
+            <button className="toolbar-btn danger" onClick={onDeleteTable} title="Delete Table">T</button>
+          </div>
+        </>
+      )}
+
+      {/* DESIGN */}
+      {activeTab === "design" && isTableActive && (
+        <>
+           <div className="toolbar-group">
+            <button className="toolbar-btn" onClick={onAlignLeft}><i className="fa-solid fa-align-left"></i></button>
+            <button className="toolbar-btn" onClick={onAlignCenter}><i className="fa-solid fa-align-center"></i></button>
+            <button className="toolbar-btn" onClick={onAlignRight}><i className="fa-solid fa-align-right"></i></button>
+          </div>
+          <div className="toolbar-group">
+             <input type="color" className="toolbar-color" onChange={(e) => onBgColorChange(e.target.value)} />
+          </div>
+        </>
       )}
     </div>
   );
 };
 
 export default EditorToolbar;
-
-
-// import React from "react";
-
-// const EditorToolbar = ({
-//   onBold,
-//   onItalic,
-//   onUnderline,
-//   onTableClick,
-//   onMathClick,
-//   onMathSizeChange,
-//   onClearFormatting,
-
-//   /* TABLE PROPS */
-//   tableActive,
-//   onAddRowAbove,
-//   onAddRowBelow,
-//   onAddColLeft,
-//   onAddColRight,
-//   onDeleteRow,
-//   onDeleteCol,
-//   onDeleteTable
-// }) => {
-//   return (
-//     <div className="editor-toolbar">
-//       {/* Text formatting */}
-//       <button className="toolbar-btn" onClick={onBold}><b>B</b></button>
-//       <button className="toolbar-btn" onClick={onItalic}><i>I</i></button>
-//       <button className="toolbar-btn" onClick={onUnderline}><u>U</u></button>
-
-//       <div className="separator" />
-
-//       {/* Math size selector */}
-//       <select
-//         className="toolbar-select"
-//         onChange={(e) => onMathSizeChange(e.target.value)}
-//         defaultValue="normal"
-//       >
-//         <option value="small">Math Small</option>
-//         <option value="normal">Math Normal</option>
-//         <option value="large">Math Large</option>
-//         <option value="huge">Math Huge</option>
-//       </select>
-
-//       {/* Insert table */}
-//       <button className="toolbar-btn" onClick={onTableClick}>
-//         🗃 Table
-//       </button>
-
-//       {/* Insert math */}
-//       <button className="toolbar-btn" onClick={onMathClick}>
-//         ∑ Math
-//       </button>
-
-//       {/* Clear formatting */}
-//       <button className="toolbar-btn" onClick={onClearFormatting}>
-//         🧹 Clear
-//       </button>
-
-//       {/* ===== TABLE EDIT CONTROLS ===== */}
-//       {tableActive && (
-//         <>
-//           <div className="separator" />
-
-//           <button className="toolbar-btn" onClick={onAddRowAbove}>
-//             ↑ Row
-//           </button>
-//           <button className="toolbar-btn" onClick={onAddRowBelow}>
-//             ↓ Row
-//           </button>
-
-//           <button className="toolbar-btn" onClick={onAddColLeft}>
-//             ← Col
-//           </button>
-//           <button className="toolbar-btn" onClick={onAddColRight}>
-//             → Col
-//           </button>
-
-//           <button className="toolbar-btn" onClick={onDeleteRow}>
-//             − Row
-//           </button>
-//           <button className="toolbar-btn" onClick={onDeleteCol}>
-//             − Col
-//           </button>
-
-//           <button
-//             className="toolbar-btn danger"
-//             onClick={onDeleteTable}
-//           >
-//             🗑 Table
-//           </button>
-//         </>
-//       )}
-//     </div>
-//   );
-// };
-
-// export default EditorToolbar;

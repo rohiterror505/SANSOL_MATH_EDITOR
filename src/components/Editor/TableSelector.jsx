@@ -1,41 +1,42 @@
 import React, { useState } from "react";
+import "../../styles/Editor.css"; // Ensure styles are imported
 
 const TableSelector = ({ onInsert, onClose }) => {
-  const [hover, setHover] = useState({ r: 0, c: 0 });
-  const SIZE = 10;
+  const [hoverState, setHoverState] = useState({ r: 0, c: 0 });
+  const GRID_SIZE = 10; // 10x10 Grid like MS Word
 
   return (
     <>
-      {/* Overlay */}
-      <div
-        className="table-overlay"
-        onClick={onClose}
-      />
+      {/* Invisible overlay to close when clicking outside */}
+      <div className="table-overlay" onClick={onClose} />
 
-      {/* Popover */}
-      <div
-        className="table-selector-popover"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="grid-container">
-          {Array.from({ length: SIZE }).map((_, r) => (
-            <div key={r} className="grid-row">
-              {Array.from({ length: SIZE }).map((_, c) => (
-                <div
-                  key={c}
-                  className={`grid-cell ${
-                    r < hover.r && c < hover.c ? "active" : ""
-                  }`}
-                  onMouseEnter={() => setHover({ r: r + 1, c: c + 1 })}
-                  onClick={() => onInsert(hover.r, hover.c)}
-                />
-              ))}
-            </div>
-          ))}
+      <div className="table-selector-popover" onClick={(e) => e.stopPropagation()}>
+        {/* Header shows current selection size */}
+        <div className="picker-header">
+          {hoverState.r > 0 ? `${hoverState.r} x ${hoverState.c} Table` : "Insert Table"}
         </div>
 
-        <div className="grid-label">
-          {hover.r ? `${hover.r} × ${hover.c}` : "Select table size"}
+        <div className="grid-container" onMouseLeave={() => setHoverState({ r: 0, c: 0 })}>
+          {Array.from({ length: GRID_SIZE }).map((_, rowIndex) => (
+            <div key={rowIndex} className="grid-row">
+              {Array.from({ length: GRID_SIZE }).map((_, colIndex) => {
+                const r = rowIndex + 1;
+                const c = colIndex + 1;
+                
+                // Logic: Is this cell inside the hover rectangle?
+                const isActive = r <= hoverState.r && c <= hoverState.c;
+
+                return (
+                  <div
+                    key={colIndex}
+                    className={`grid-cell ${isActive ? "active" : ""}`}
+                    onMouseEnter={() => setHoverState({ r, c })}
+                    onClick={() => onInsert(r, c)}
+                  />
+                );
+              })}
+            </div>
+          ))}
         </div>
       </div>
     </>
@@ -43,38 +44,3 @@ const TableSelector = ({ onInsert, onClose }) => {
 };
 
 export default TableSelector;
-// import React, { useState } from "react";
-
-// const TableSelector = ({ onInsert, onClose }) => {
-//   const [rows, setRows] = useState(2);
-//   const [cols, setCols] = useState(2);
-
-//   return (
-//     <div className="table-selector">
-//       <label>
-//         Rows:
-//         <input
-//           type="number"
-//           min="1"
-//           value={rows}
-//           onChange={(e) => setRows(+e.target.value)}
-//         />
-//       </label>
-
-//       <label>
-//         Columns:
-//         <input
-//           type="number"
-//           min="1"
-//           value={cols}
-//           onChange={(e) => setCols(+e.target.value)}
-//         />
-//       </label>
-
-//       <button onClick={() => onInsert(rows, cols)}>Insert</button>
-//       <button onClick={onClose}>Cancel</button>
-//     </div>
-//   );
-// };
-
-// export default TableSelector;
